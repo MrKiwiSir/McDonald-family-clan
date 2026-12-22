@@ -1,11 +1,8 @@
 name: Publish app
 
+# Runs only when started by hand: Actions > Publish app > Run workflow
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '23 */6 * * *'   # every 6 hours, picks up Google Sheet changes
 
 permissions:
   contents: read
@@ -24,15 +21,20 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Get family data from my-private-data
+        uses: actions/checkout@v4
+        with:
+          repository: MrKiwiSir/my-private-data
+          token: ${{ secrets.DATA_TOKEN }}
+          path: private-data
+          sparse-checkout: McDonald-family-clan
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install --no-save --no-audit --no-fund xlsx@0.18.5
       - name: Scramble family data
         run: node tools/build-data.mjs
         env:
           FAMILY_PASSPHRASE: ${{ secrets.FAMILY_PASSPHRASE }}
-          SHEET_ID: ${{ secrets.SHEET_ID }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
