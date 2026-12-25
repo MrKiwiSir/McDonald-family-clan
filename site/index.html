@@ -24,7 +24,7 @@ main{max-width:720px;margin:auto}section{padding:22px 20px 4px}
 .big svg{width:28px;height:28px;flex:none}.stackb{display:grid;gap:12px}.pill{width:auto;margin:6px auto 0}
 .soft{color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:2px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
 nav a{display:grid;justify-items:center;align-content:center;text-align:center;line-height:1.1;gap:3px;min-height:64px;padding:8px 4px;border-radius:16px;color:var(--soft);text-decoration:none;font-size:17px;font-weight:600}
 nav svg{width:28px;height:28px}nav a[aria-current]{background:var(--pri);color:var(--onpri)}
 .top{padding:24px 20px 14px;max-width:720px;margin:auto}.top p{font-size:19px;margin-top:6px;color:var(--soft)}
@@ -56,7 +56,7 @@ body.locked nav{display:none}.login{max-width:520px;margin:12vh auto 0;display:g
 </style></head><body>
 <main id="app"></main>
 <nav aria-label="Main">
-<a href="#meet"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M4 16 16 5l12 11M8 14v13h16V14M14 27v-8h5v8"/></svg>Center Finder</a>
+<a href="#meet" id="cf-tab"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M4 16 16 5l12 11M8 14v13h16V14M14 27v-8h5v8"/></svg>Center Finder</a>
 <a href="#text"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6h24v17H14l-6 5v-5H4zM10 12h12M10 17h8"/></svg>Text</a>
 <a href="#people"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="11" r="5"/><path d="M3 27c0-6 4-9 9-9s9 3 9 9M21 6.500a5 5 0 0 1 0 9M25 19c3 1 4 4 4 8"/></svg>People</a>
 </nav>
@@ -90,7 +90,8 @@ const sms=(ps,body)=>{const n=ps.map(p=>digits(p.phone)).filter(Boolean),b=body?
  if(iPhone)return n.length>1?`sms:/open?addresses=${n.join(',')}${b&&'&body='+b}`:`sms:${n[0]||''}${b&&'&body='+b}`;
  return `sms:${n.join(',')}${b&&'?body='+b}`};
 const name=p=>`<a href="#p-${esc(p.id)}">${esc(p.name)}</a>`;
-const sheet=(t,c='txt')=>SHEET?`<a class="${c}" target="_blank" rel="noopener" href="${esc(SHEET)}">${t}</a>`:'';
+const me=()=>people().find(p=>p.id===S.me)||{},canCF=()=>!!me().cf;
+const sheet=(t,c='txt')=>SHEET&&me().edit?`<a class="${c}" target="_blank" rel="noopener" href="${esc(SHEET)}">${t}</a>`:'';
 const web=u=>/^https:\/\//.test(u||'')?u:'';
 const IC={back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5m6-7-7 7 7 7"/></svg>',chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',cake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 21V12h16v9zM2 21h20M4 15c2.700 2 5.300 2 8 0s5.300-2 8 0M12 12V8M12 3c-1 1.500-1 2.500 0 3 1-.5 1-1.500 0-3z"/></svg>',pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"><path d="M12 22s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.600"/></svg>',fb:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8V6.300c0-.8.400-1.300 1.400-1.300H17V1.200C16.600 1.100 15.400 1 14.200 1 11.400 1 10 2.700 10 5.700V8H7v4h3v11h4V12h3l.5-4z"/></svg>',ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.300" cy="6.700" r="1" fill="currentColor"/></svg>',text:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M4 6h24v17H14l-6 5v-5H4z"/></svg>',call:'<svg viewBox="0 0 32 32" fill="currentColor"><path d="M9 3 4 6c-1 11 11 23 22 22l3-5-7-5-4 3c-3-1-6-4-7-7l3-4z"/></svg>',tick:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 13 5 5L20 6"/></svg>'};
 const ini=p=>esc(((p.name||'')[0]||'')+((p.last||'')[0]||''));
@@ -153,9 +154,9 @@ function person(id){const p=find(id);if(!p)return location.hash='#people';const 
 const setup=()=>app.innerHTML=`<section><a class="back" href="#people">${IC.back}Back to people</a><h1 style="margin-top:16px">Setup</h1><label for="me">Whose phone is this?</label><select id="me"><option value=""></option>${people().map(p=>`<option value="${esc(p.id)}"${p.id===S.me?' selected':''}>${esc(p.name)} ${esc(p.last)}</option>`).join('')}</select><p class="soft" style="margin-top:6px">Left out of the group texts.</p>
  <div class="stackb" style="margin-top:24px">${sheet('Edit family info','big line')}<button class="big line" data-signout="1">Sign out</button></div>${UPD?`<p class="soft" style="margin-top:16px">Family info from ${esc(UPD)}</p>`:''}</section>`;
 
-function route(){const h=location.hash.slice(1)||'meet',V={meet,text,people:list,share,setup};
- if(h.startsWith('p-'))person(h.slice(2));else (V[h]||meet)();
- const tab=/^(text|share)$/.test(h)?'text':/^(people|setup|p-.*)$/.test(h)?'people':'meet';
+function route(){let h=location.hash.slice(1)||'people';if(/^(meet|share)$/.test(h)&&!canCF())h='people';$('#cf-tab').hidden=!canCF();const V={meet,text,people:list,share,setup};
+ if(h.startsWith('p-'))person(h.slice(2));else (V[h]||list)();
+ const tab=/^(text|share)$/.test(h)?'text':/^(meet)$/.test(h)?'meet':'people';
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 const redo=()=>{const y=scrollY,f=document.activeElement?.dataset||{},k=f.go;route();scrollTo(0,y);if(k)document.querySelector(`[data-go="${CSS.escape(k)}"]`)?.focus({preventScroll:true})};

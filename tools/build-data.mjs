@@ -47,7 +47,8 @@ for (const [n, r] of csv('family-contacts.csv').entries()) {
     full: [r['first name'], (r['middle name'] || '').replace(/\?$/, ''), r['last name']].filter(Boolean).join(' '),
     m: m > 0 ? m : 0, d: b && b[2] ? +b[2] : 0, y: y > 1880 ? y : 0,
     street: r['street address'] || '', city: r.city || '', st: (r.state || '').toUpperCase(), zip: zip === '00000' ? '' : zip,
-    ig: url(r.instagram), fb: url(r.facebook), phone: ph.length === 10 ? '+1' + ph : ''
+    ig: url(r.instagram), fb: url(r.facebook), phone: ph.length === 10 ? '+1' + ph : '',
+    cf: /center finder/i.test(r['app extras'] || ''), edit: /edit links/i.test(r['app extras'] || '')
   });
 }
 
