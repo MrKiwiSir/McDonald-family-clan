@@ -28,7 +28,7 @@ nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:2px solid va
 nav a{display:grid;justify-items:center;align-content:center;text-align:center;line-height:1.1;gap:3px;min-height:64px;padding:8px 4px;border-radius:16px;color:var(--soft);text-decoration:none;font-size:17px;font-weight:600}
 nav svg{width:28px;height:28px}nav a[aria-current]{background:var(--pri);color:var(--onpri)}
 .top{padding:24px 20px 14px;max-width:720px;margin:auto}.top p{font-size:19px;margin-top:6px;color:var(--soft)}
-#map{display:block;width:calc(100% - 40px);margin:0 20px;height:min(52vh,440px);background:var(--sea);border-radius:20px}
+#map{display:block;width:calc(100% - 40px);margin:0 20px;height:min(52vh,440px);background:var(--sea);border-radius:20px;border:4px solid var(--acc)}
 .row{padding:16px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
 .rh{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px}.rh b{font-size:20px}.rh span{font-size:16px}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
@@ -102,9 +102,9 @@ const homes=ps=>{const m=new Map;for(const p of ps){const k=p.zip+(p.street||'')
 
 function meet(){const all=people(),ok=all.filter(ready),go=ok.filter(p=>!S.out.includes(p.id)),c=center(go),need=all.filter(p=>!ready(p));
  app.innerHTML=`<div class="top"><h1>${c?'Meet near '+esc(c.town):"Tap who's coming"}</h1><p>${c?`The middle for ${go.length} ${go.length===1?'person':'people'}. Older ages count more.`:''}</p></div><svg id="map" role="img" aria-label="${c?'Map of family homes with a cabin near '+esc(c.town):'Map of family homes'}"></svg>
- ${c?`<section class="stackb"><a class="big red" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('cabin rentals near '+c.town)}">Find cabins near there</a><a class="big line" href="#share">Text this place to a group</a></section>`:''}
  <section><h2>Who's coming?</h2>${homes(ok).map(h=>`<div class="row"><div class="rh"><b>${esc(h[0].last)}, ${esc(h[0].city||ZM.get(h[0].zip).city)}</b>${c?`<span class="soft">${Math.round(miles(ZM.get(h[0].zip),c))} miles, straight line</span>`:''}</div><div class="chips">${h.map(p=>`<button class="chip" data-go="${esc(p.id)}" aria-pressed="${!S.out.includes(p.id)}"><i>${IC.tick}</i><span>${esc(p.name)}<small>age ${age(p)}</small></span></button>`).join('')}</div></div>`).join('')}
  <button class="txt" data-all="1">Everyone is coming</button> &nbsp; <button class="txt" data-none="1">Clear all</button></section>
+ ${c?`<section><a class="big red" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('cabin rentals near '+c.town)}">Find cabins near there</a></section>`:''}
  ${need.length?`<section class="list"><h2>Not on the map yet</h2>${need.map(p=>`<a class="p" href="#p-${esc(p.id)}">${esc(p.name)}<span>Needs ${lack(p)}</span></a>`).join('')}${sheet('Add it in the family list')}</section>`:''}`;
  draw(go,c)}
 
